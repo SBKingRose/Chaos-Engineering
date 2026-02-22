@@ -1,0 +1,31 @@
+# Pod Failure Chaos Experiment (Litmus Chaos)
+# Tests: deployment sanity, replica availability, HPA behavior, MTTR
+# Run in non-prod only. Target app by applabel/appns.
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosEngine
+metadata:
+  name: pod-failure-experiment
+  namespace: default
+spec:
+  engineState: "active"
+  annotationCheck: "false"
+  appinfo:
+    appns: "default"
+    applabel: "app=nginx"          # Change to your deployment label
+    appkind: "deployment"
+  chaosServiceAccount: pod-delete-sa
+  experiments:
+  - name: pod-delete
+    spec:
+      components:
+        env:
+        - name: FORCE
+          value: "true"            # true = SIGKILL/immediate; false = graceful
+        - name: TOTAL_CHAOS_DURATION
+          value: "60"
+        - name: CHAOS_INTERVAL
+          value: "15"
+        - name: PODS_AFFECTED_PERC
+          value: "0"               # 0 = 1 pod; set 50 for 50% of replicas
+        - name: RAMP_TIME
+          value: "10"

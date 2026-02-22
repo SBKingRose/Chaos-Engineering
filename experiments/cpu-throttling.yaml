@@ -1,0 +1,33 @@
+# CPU Throttling Chaos Experiment (Litmus Chaos)
+# Tests: resource limits, autoscaling, degradation under CPU stress
+# Consumes CPU on target pods. Run in non-prod only.
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosEngine
+metadata:
+  name: cpu-throttling-experiment
+  namespace: default
+spec:
+  engineState: "active"
+  annotationCheck: "false"
+  appinfo:
+    appns: "default"
+    applabel: "app=nginx"
+    appkind: "deployment"
+  chaosServiceAccount: stress-chaos-sa
+  experiments:
+  - name: pod-cpu-stress
+    spec:
+      components:
+        env:
+        - name: TARGET_CONTAINER
+          value: ""
+        - name: CPU_CORES
+          value: "2"               # Cores to stress
+        - name: TOTAL_CHAOS_DURATION
+          value: "120"
+        - name: CHAOS_INTERVAL
+          value: "20"
+        - name: RAMP_TIME
+          value: "10"
+        - name: STRESS_TYPE
+          value: "cpu"             # cpu | memory

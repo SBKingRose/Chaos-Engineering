@@ -1,0 +1,33 @@
+# Network Partition Chaos Experiment (Litmus Chaos)
+# Tests: service discovery, retries, circuit breakers under network failure
+# Simulates packet loss between pods. Run in non-prod only.
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosEngine
+metadata:
+  name: network-partition-experiment
+  namespace: default
+spec:
+  engineState: "active"
+  annotationCheck: "false"
+  appinfo:
+    appns: "default"
+    applabel: "app=nginx"
+    appkind: "deployment"
+  chaosServiceAccount: pod-network-loss-sa
+  experiments:
+  - name: pod-network-loss
+    spec:
+      components:
+        env:
+        - name: TARGET_CONTAINER
+          value: ""                # Empty = first container in pod
+        - name: NETWORK_PACKET_LOSS_PERCENTAGE
+          value: "100"             # 100 = complete partition; use 50 for partial
+        - name: TOTAL_CHAOS_DURATION
+          value: "60"
+        - name: CHAOS_INTERVAL
+          value: "10"
+        - name: NETWORK_INTERFACE
+          value: "eth0"
+        - name: RAMP_TIME
+          value: "10"

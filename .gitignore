@@ -1,0 +1,21 @@
+# k6
+results.jtl
+report/
+*.json
+*.html
+
+# JMeter
+*.jtl
+*.log
+
+# OS / IDE
+.DS_Store
+.idea/
+*.swp
+*.swo
+*~
+
+# Env / secrets (do not commit)
+.env
+.env.local
+*.pem

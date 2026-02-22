@@ -1,0 +1,35 @@
+# Latency Injection Chaos Experiment (Litmus Chaos)
+# Tests: timeouts, fallbacks, SLAs under delayed responses
+# Injects network latency to target pods. Run in non-prod only.
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosEngine
+metadata:
+  name: latency-injection-experiment
+  namespace: default
+spec:
+  engineState: "active"
+  annotationCheck: "false"
+  appinfo:
+    appns: "default"
+    applabel: "app=nginx"
+    appkind: "deployment"
+  chaosServiceAccount: pod-network-latency-sa
+  experiments:
+  - name: pod-network-latency
+    spec:
+      components:
+        env:
+        - name: TARGET_CONTAINER
+          value: ""
+        - name: NETWORK_LATENCY
+          value: "2000"            # milliseconds
+        - name: NETWORK_LATENCY_JITTER
+          value: "500"
+        - name: TOTAL_CHAOS_DURATION
+          value: "120"
+        - name: CHAOS_INTERVAL
+          value: "15"
+        - name: NETWORK_INTERFACE
+          value: "eth0"
+        - name: RAMP_TIME
+          value: "10"
